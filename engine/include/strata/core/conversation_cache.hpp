@@ -224,6 +224,9 @@ struct SavedConversation {
 #ifdef STRATA_WITH_LOOP
     uint64_t loop_key = 0; // looped adapter execution mode key (0 = stock, 1 = T=1 bypass, >=2 = looped config hash)
 #endif
+    // --rope-scaling dynamic: the rope factor the K/V (and the checkpoints' `dead`) were written with; 1 = none.
+    // In the file it rides in the cvec word's upper bits (0 there = 1, so other files read unchanged).
+    double rope = 1.0;
     // with a layer split, the later stages' own images, one per stage, in stage order
     std::vector<SavedConversation> stage_images;
     // STRATA_PARK_ASYNC: set while a background copy fills this image's K/V; its deleter waits for that copy, and as
