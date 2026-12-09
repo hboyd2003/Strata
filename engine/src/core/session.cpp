@@ -197,7 +197,7 @@ bool SessionState::init_gdn_deferred(const ModelGeometry& g, int device, std::st
 }
 
 void SessionState::flush_gdn_deferred_layer(int64_t ordinal, void* stream) const {
-#if !defined(STRATA_GPU_METAL) && !defined(STRATA_USE_HIP)
+#if !defined(STRATA_GPU_METAL) && !defined(STRATA_USE_HIP) && !defined(STRATA_HIP_GFX906)   // gfx906 fork: its callees are !__HIPCC__ (CUDA only), as on the HIP backend
     if (!gdn_defer) return;
     if (ordinal < gdn_ord0 || ordinal >= gdn_ord0 + gdn_defer_layers) {
         std::fprintf(stderr, "deferred GDN: layer ordinal outside session\n"); std::abort();

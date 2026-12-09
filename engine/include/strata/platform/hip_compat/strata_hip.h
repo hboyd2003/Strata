@@ -27,6 +27,7 @@
 #define cudaError_t hipError_t
 #define cudaSuccess hipSuccess
 #define cudaErrorNotReady hipErrorNotReady
+#define cudaErrorInvalidValue hipErrorInvalidValue            // upstream 0.2.29: gdn_chunk.cu
 #define cudaErrorMemoryAllocation hipErrorOutOfMemory
 #define cudaErrorStreamCaptureUnsupported hipErrorStreamCaptureUnsupported
 #define cudaErrorPeerAccessAlreadyEnabled hipErrorPeerAccessAlreadyEnabled
@@ -75,6 +76,7 @@
 #define cudaDevAttrMaxSharedMemoryPerBlockOptin hipDeviceAttributeSharedMemPerBlockOptin
 #define cudaDevAttrMemoryClockRate hipDeviceAttributeMemoryClockRate
 #define cudaDevAttrGlobalMemoryBusWidth hipDeviceAttributeMemoryBusWidth
+#define cudaDevAttrIntegrated hipDeviceAttributeIntegrated      // upstream 0.2.29: qsa_select.cu
 
 // ---- runtime: functions ----------------------------------------------------------------------------------
 #define cudaGetErrorString hipGetErrorString
@@ -128,7 +130,12 @@ template <typename T> inline hipError_t strata_host_alloc(T** p, size_t bytes, u
 #define cudaFreeHost hipHostFree
 #define cudaHostRegister hipHostRegister
 #define cudaHostUnregister hipHostUnregister
-#define cudaHostGetDevicePointer hipHostGetDevicePointer
+template <typename T> inline hipError_t strata_host_get_device_pointer(T** d, void* h, unsigned int flags) {   // CUDA's T** overload (upstream 0.2.29 tests)
+    return hipHostGetDevicePointer(reinterpret_cast<void**>(d), h, flags);
+}
+#define cudaHostGetDevicePointer strata_host_get_device_pointer
+#define cudaMallocManaged hipMallocManaged                    // upstream 0.2.29: qsa_append_groups_parity
+#define cudaMemset2DAsync hipMemset2DAsync                    // upstream 0.2.29: session.cpp
 #define cudaStreamCreate hipStreamCreate
 #define cudaStreamCreateWithFlags hipStreamCreateWithFlags
 #define cudaStreamCreateWithPriority hipStreamCreateWithPriority
